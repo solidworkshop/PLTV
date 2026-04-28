@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redesigning the pLTV Onboarding Experience — Casey Fluster</title>
+<style>
+  /* Reset & Base */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --navy: #1B2A4A;
+    --navy-light: #2C3E6B;
+    --text: #2D3748;
+    --text-light: #718096;
+    --text-muted: #A0AEC0;
+    --bg: #FFFFFF;
+    --bg-subtle: #F7FAFC;
+    --bg-warm: #FFFBF7;
+    --accent: #E07A5F;
+    --accent-light: #FFF0EB;
+    --green: #2ECC71;
+    --green-light: #F0FFF4;
+    --red: #E74C3C;
+    --border: #E2E8F0;
+    --max-width: 820px;
+    --max-width-wide: 1040px;
+  }
+
+  html { scroll-behavior: smooth; font-size: 17px; }
+  
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    color: var(--text);
+    background: var(--bg);
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Typography */
+  h1, h2, h3, h4 {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: var(--navy);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  h1 { font-size: 2.6rem; font-weight: 800; margin-bottom: 0.5rem; }
+  h2 { font-size: 1.8rem; font-weight: 700; margin-top: 3.5rem; margin-bottom: 1.2rem; }
+  h3 { font-size: 1.25rem; font-weight: 600; margin-top: 2rem; margin-bottom: 0.8rem; }
+
+  p { margin-bottom: 1.25rem; }
+  
+  strong { color: var(--navy); font-weight: 600; }
+
+  a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color 0.2s; }
+  a:hover { border-bottom-color: var(--accent); }
+
+  /* Layout */
+  .container { max-width: var(--max-width); margin: 0 auto; padding: 0 2rem; }
+  .container-wide { max-width: var(--max-width-wide); margin: 0 auto; padding: 0 2rem; }
+
+  /* Hero */
+  .hero {
+    padding: 5rem 2rem 3rem;
+    text-align: center;
+    background: linear-gradient(180deg, var(--bg-subtle) 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero .byline {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: var(--text-light);
+    font-size: 1rem;
+    margin-top: 0.5rem;
+    font-weight: 400;
+  }
+  .hero .subtitle {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  /* Sections */
+  .section { padding: 3rem 0; }
+  .section + .section { border-top: 1px solid var(--border); }
+
+  /* Section label */
+  .section-label {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  /* Images */
+  .figure {
+    margin: 2rem 0;
+    text-align: center;
+  }
+  .figure-wide {
+    max-width: var(--max-width-wide);
+    margin-left: auto;
+    margin-right: auto;
+    padding: 0 2rem;
+  }
+  .figure img, .figure-wide img {
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+  }
+  .figure figcaption, .figure-wide figcaption {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    margin-top: 0.75rem;
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  /* Lists */
+  .role-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+  }
+  .role-list li {
+    padding: 0.6rem 0 0.6rem 1.5rem;
+    position: relative;
+    border-left: 2px solid var(--border);
+    margin-bottom: 0.25rem;
+  }
+  .role-list li::before { display: none; }
+
+  ol.steps {
+    counter-reset: step;
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+  }
+  ol.steps li {
+    counter-increment: step;
+    padding: 0.5rem 0 0.5rem 2.5rem;
+    position: relative;
+    margin-bottom: 0.5rem;
+  }
+  ol.steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 0.45rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    background: var(--navy);
+    color: white;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  ul.bullet-list {
+    list-style: none;
+    padding: 0;
+    margin: 1rem 0;
+  }
+  ul.bullet-list li {
+    padding: 0.3rem 0 0.3rem 1.2rem;
+    position: relative;
+  }
+  ul.bullet-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  /* Tables */
+  .table-wrap {
+    margin: 1.5rem 0;
+    overflow-x: auto;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.9rem;
+  }
+  thead th {
+    background: var(--bg-subtle);
+    color: var(--navy);
+    font-weight: 600;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-bottom: 2px solid var(--border);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tbody td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-subtle); }
+
+  /* Callout boxes */
+  .callout {
+    background: var(--bg-subtle);
+    border-left: 3px solid var(--navy);
+    padding: 1.25rem 1.5rem;
+    margin: 1.5rem 0;
+    border-radius: 0 6px 6px 0;
+    font-size: 0.95rem;
+  }
+  .callout.accent {
+    background: var(--accent-light);
+    border-left-color: var(--accent);
+  }
+
+  /* Decision blocks */
+  .decision {
+    margin: 2.5rem 0;
+    padding-top: 1.5rem;
+    border-top: 1px dashed var(--border);
+  }
+  .decision:first-of-type { border-top: none; padding-top: 0; }
+  .decision h3 { color: var(--navy); }
+  .decision .why {
+    background: var(--bg-subtle);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .decision .why strong { color: var(--accent); }
+
+  /* Metric highlight */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .metric-card {
+    text-align: center;
+    padding: 1.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .metric-card .number {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--navy);
+    line-height: 1.2;
+  }
+  .metric-card .label {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  /* Lessons */
+  .lesson {
+    margin: 2rem 0;
+    padding: 1.5rem;
+    background: var(--bg-warm);
+    border-radius: 8px;
+  }
+  .lesson h3 {
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+  .lesson p:last-child { margin-bottom: 0; }
+
+  /* Footer */
+  .footer {
+    padding: 3rem 2rem;
+    text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+
+  /* Fade-in animation for lazy loaded elements */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    html { font-size: 15px; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.5rem; }
+    .hero { padding: 3rem 1.5rem 2rem; }
+    .container, .container-wide { padding: 0 1.25rem; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+  <div class="container">
+    <div class="subtitle">UX Case Study</div>
+    <h1>Redesigning the pLTV Onboarding Experience: From 80 Days to Self-Serve</h1>
+    <p class="byline">Casey Fluster, Product Designer, Signals Value CoE</p>
+  </div>
+</header>
+
+<!-- The Challenge -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">The Challenge</div>
+    <h2>An 80-Day Maze That Shouldn't Exist</h2>
+    
+    <p>When I first looked at how advertisers were integrating predictive Lifetime Value (pLTV) data into Meta's ad systems, I found a process that was fundamentally broken. The average integration took <strong>80 days</strong> (median 59 days for direct advertisers, 41 for partners). Every step required manual intervention from a Business Engineer. Advertisers had zero visibility into their progress, and when things broke, the diagnostics were generic and unhelpful.</p>
+    
+    <div class="callout accent">
+      <strong>My goal for H1 2026:</strong> Transform this 80-day maze into a fully self-serve, transparent onboarding experience.
+    </div>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/before_after.png" alt="Before and after transformation of the pLTV onboarding experience">
+    <figcaption>The old process was a tangled web of manual handoffs and generic errors. The new experience is a clean, automated, step-by-step journey.</figcaption>
+  </div>
+</section>
+
+<!-- My Role -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">My Role</div>
+    <h2>Sole Product Designer, Full Ownership</h2>
+    
+    <p>I was the <strong>sole Product Designer</strong> on this project, embedded within a cross-functional team of 6 (1 Engineering Manager, 1 PM, 2 Software Engineers, 1 BE Tech Lead, and myself). My ownership spanned the full design lifecycle:</p>
+    
+    <ul class="role-list">
+      <li><strong>Foundational Research</strong> &mdash; I authored 4 core project documents that became the team's source of truth: the advertiser onboarding journey map, the system architecture reference, the integration challenges catalog, and the diagnostic mapping framework.</li>
+      <li><strong>End-to-End UX Design</strong> &mdash; I designed every screen and flow in Figma across Events Manager and Ads Manager, covering eligibility checks, lifecycle tracking, diagnostics, and developer handoff. My Figma file was designated the team's <strong>source of truth</strong> for the UI.</li>
+      <li><strong>Content Design</strong> &mdash; I wrote all onboarding strings, diagnostic card copy, and integration guide content, collaborating with James Hawkins on technical wording for specific diagnostics like AppendValue Data Freshness.</li>
+      <li><strong>Cross-Functional Leadership</strong> &mdash; I led design reviews with Engineering, PM, Business Engineering, and UX Research, and actively shaped product direction by challenging decisions I believed were premature.</li>
+      <li><strong>Launch Support</strong> &mdash; I was part of the War Room team supporting the April 16, 2026 alpha launch to the first 5 advertisers.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- Research Methodology -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Research</div>
+    <h2>Understanding the 80-Day Maze</h2>
+    
+    <p>Before designing anything, I spent November and December 2025 deeply mapping the problem space. My approach:</p>
+    
+    <ol class="steps">
+      <li><strong>Map the end-to-end journey.</strong> I documented the complete advertiser onboarding process across all 5 phases &mdash; Eligibility, Integration, Validation, Campaign Setup, and Optimization &mdash; capturing every touchpoint, handoff, and decision point. This became the <em>pLTV Advertiser Onboarding Journey</em> document that the team referenced throughout the project.</li>
+      <li><strong>Catalog every pain point.</strong> I systematically identified and categorized <strong>49 distinct integration challenges</strong> across the journey, working with Business Engineers to understand which issues they were manually resolving most frequently. I organized these into 8 core problem statements that became the project's P0 scope.</li>
+      <li><strong>Understand the technical architecture.</strong> I authored a detailed reference document on the AppendValue system architecture and data flow, tracing how pLTV data moves from advertiser purchase events through CAPI, the processing pipeline, A2A attribution, and into downstream systems.</li>
+      <li><strong>Align with existing research.</strong> I mapped my findings against UXR studies published in August 2025 that had identified key challenges advertisers face during independent onboarding.</li>
+    </ol>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/journey_map.png" alt="pLTV Implementation Journey - 5 phases, 37 steps">
+    <figcaption>The 5-phase, 37-step journey map I documented, revealing the true complexity of the 80-day integration process.</figcaption>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/problem_statements.png" alt="8 core problem statements">
+    <figcaption>The 8 core problem statements I defined from the 49 challenges, which became the project's P0 scope.</figcaption>
+  </div>
+</section>
+
+<!-- Design Decisions -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Design Decisions</div>
+    <h2>Design Decisions and Rationale</h2>
+    
+    <!-- Decision 1 -->
+    <div class="decision">
+      <h3>Decision 1: Three Entry Points, Not One</h3>
+      <p>I introduced pLTV onboarding at three natural touchpoints where advertisers are already thinking about value optimization:</p>
+      <ol class="steps">
+        <li><strong>Dataset Overview</strong> &mdash; where they monitor their data sources</li>
+        <li><strong>ROAS Tab</strong> &mdash; where they're actively looking at return on ad spend</li>
+        <li><strong>L2 Ad Creation</strong> &mdash; where they encounter the disabled pLTV option and wonder how to enable it</li>
+      </ol>
+      <div class="why"><strong>Why:</strong> My research showed that advertisers discover pLTV at different stages of their workflow. A single entry point would miss the majority of potential adopters. By meeting advertisers where they already are, I reduced the friction of even <em>starting</em> the integration.</div>
+    </div>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/eligibility_entry_points.png" alt="Eligibility check at point of entry">
+    <figcaption>The eligibility check I designed, showing integration readiness status at the point of entry.</figcaption>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/roas_entry_point.png" alt="ROAS optimizations column entry point">
+    <figcaption>The new ROAS optimizations column I created &mdash; one of the three natural entry points into the pLTV onboarding flow.</figcaption>
+  </div>
+  
+  <div class="container">
+    <!-- Decision 2 -->
+    <div class="decision">
+      <h3>Decision 2: Eligibility Before Integration, Not After</h3>
+      <p>Previously, advertisers would spend weeks integrating only to discover they didn't meet minimum requirements (e.g., fewer than 100 attributed acquisition events per week). I moved eligibility checks to the <strong>very beginning</strong> of the flow.</p>
+      <div class="why"><strong>Why:</strong> In the Dec 10 design review, I presented the concept of pre-flight eligibility checks. Roxane Momeni (ATX) clarified that these should focus on ensuring accuracy of 7 specific checks rather than broad screening. Daniel Krzywicki then pushed back on the ordering in the Dec 11 review, suggesting we start with technical setup before validation. I synthesized both perspectives: the final design shows eligibility requirements upfront, then guides through technical setup, with validation happening automatically as data flows in.</div>
+    </div>
+    
+    <!-- Decision 3 -->
+    <div class="decision">
+      <h3>Decision 3: Mid-Flight Onboarding Over Upsell</h3>
+      <p>At the Jan 26 kickoff, the team made a critical prioritization decision that I advocated for: <strong>focus on mid-flight integration support</strong> (helping advertisers who are already trying to integrate) <strong>over pLTV upsell</strong> (convincing new advertisers to start).</p>
+      <div class="why"><strong>Why:</strong> My research showed the biggest drop-off wasn't in awareness &mdash; it was in the integration itself. Advertisers who wanted pLTV were getting stuck, not advertisers who didn't know about it. Solving the integration maze would have a higher immediate impact than expanding the top of the funnel.</div>
+    </div>
+    
+    <!-- Decision 4 -->
+    <div class="decision">
+      <h3>Decision 4: Skip the Upsell Screen, Go Straight to Setup</h3>
+      <p>In the Dec 11 review, I proposed simplifying the journey by <strong>eliminating a planned introductory/upsell screen</strong> and proceeding directly to setup.</p>
+      <div class="why"><strong>Why:</strong> Every additional screen in an already-long journey is a potential drop-off point. Advertisers arriving at the onboarding flow have already expressed intent &mdash; they don't need to be sold again. I wanted every screen to move them forward.</div>
+    </div>
+    
+    <!-- Decision 5 -->
+    <div class="decision">
+      <h3>Decision 5: A 6-Stage Lifecycle with Diagnostic Feedback Loops</h3>
+      <p>I designed the lifecycle tracker with 6 explicit stages for delayed pLTV (4 for real-time), each with automated completion triggers:</p>
+      <ol class="steps">
+        <li>Attributed acquisition events (&gt;100/week)</li>
+        <li>Sending AppendValue events</li>
+        <li>Data quality validation</li>
+        <li>Match rate check (&gt;90%)</li>
+        <li>Delay compliance (&lt;7 days)</li>
+        <li>Attributed pLTV events (&gt;100)</li>
+      </ol>
+      <div class="why"><strong>Why:</strong> I deliberately separated what had previously been a binary "integrated/not integrated" status into granular stages because my research showed advertisers' #1 frustration was not knowing <em>where</em> they were stuck. Each stage has a clear exit criterion, and critically, each stage connects to the diagnostic system &mdash; if a stage fails, the advertiser sees exactly why and what to do about it.</div>
+    </div>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/lifecycle.png" alt="6-stage lifecycle with diagnostic feedback loops">
+    <figcaption>The 6-stage lifecycle I designed, with diagnostic feedback loops at every stage.</figcaption>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/lifecycle_animation.gif" alt="Lifecycle tracker UI animation">
+    <figcaption>The lifecycle tracker UI showing real-time progression through each stage.</figcaption>
+  </div>
+  
+  <div class="container">
+    <!-- Decision 6 -->
+    <div class="decision">
+      <h3>Decision 6: Diagnostics as a Core UX Element, Not an Afterthought</h3>
+      <p>This was perhaps my most impactful design decision. I created a comprehensive <strong>Diagnostic Mapping Framework</strong> (authored March 25, 2026) that systematically translated every possible technical failure into an actionable UI experience.</p>
+      <p>I structured the framework around the 3 core integration steps:</p>
+      <ul class="bullet-list">
+        <li><strong>Step 1: Acquisition Event IDs</strong> &mdash; 3 issue types (low join key coverage, placeholder IDs, duplicate IDs)</li>
+        <li><strong>Step 2: AppendValue Data Quality</strong> &mdash; 5 issue types (invalid/missing/null/negative predicted_ltv, missing currency)</li>
+        <li><strong>Step 3: Event Matching</strong> &mdash; 4 issue types (low lookback rate, dropped events, missing data, mismatched IDs)</li>
+      </ul>
+      <p>For each of the <strong>12 diagnostic types</strong>, I designed cards following a consistent 4-step structure: verify the issue, identify and fix, test implementation, and monitor performance.</p>
+      <div class="why"><strong>Why:</strong> Generic error messages like "Some of your AppendValue events are sending invalid data" tell the advertiser nothing actionable. By mapping the exact technical failure to a specific, jargon-free explanation with concrete fix steps, I eliminated the need for a Business Engineer to manually investigate and translate. This is what makes the experience truly self-serve.</div>
+    </div>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/diagnostics.png" alt="Diagnostic Mapping Framework - 12 issue types across 3 integration steps">
+    <figcaption>The framework I created, mapping 12 issue types across 3 integration steps to actionable diagnostic cards.</figcaption>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/diagnostic_card.png" alt="Diagnostic card example">
+    <figcaption>An example diagnostic card in action &mdash; clear issue identification with specific remediation steps.</figcaption>
+  </div>
+  
+  <div class="container">
+    <!-- Decision 7 -->
+    <div class="decision">
+      <h3>Decision 7: Structured Developer Handoff</h3>
+      <p>I designed a <strong>Send to Developer</strong> feature that packages specific diagnostic details into a structured format that advertisers can forward directly to their engineering teams.</p>
+      <div class="why"><strong>Why:</strong> My research revealed a critical handoff gap: even when advertisers understood the issue, they couldn't effectively communicate the technical details to their developers. The previous process involved the advertiser contacting their BE, who would investigate, then translate the issue into developer-friendly language. My design cuts out the middleman entirely &mdash; the diagnostic card already contains the technical specificity a developer needs.</div>
+    </div>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/send_to_developer.png" alt="Send to Developer structured handoff flow">
+    <figcaption>The structured handoff flow &mdash; advertisers can send specific, actionable technical details directly to their developers.</figcaption>
+  </div>
+  
+  <div class="container">
+    <!-- Decision 8 -->
+    <div class="decision">
+      <h3>Decision 8: Real-Time Feedback and Lifecycle Notifications</h3>
+      <p>In the Dec 11 review, I proposed adding <strong>real-time feedback loops, notifications, and lifecycle emails</strong> to keep advertisers informed of their integration status. I also advocated for integrating links to the existing test events tool within the onboarding experience.</p>
+      <div class="why"><strong>Why:</strong> The 80-day timeline wasn't just caused by technical complexity &mdash; a significant portion was dead time where advertisers didn't know they needed to take action. Proactive notifications transform a passive waiting experience into an active, guided journey.</div>
+    </div>
+  </div>
+</section>
+
+<!-- Architecture -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Architecture</div>
+    <h2>How It Works Under the Hood</h2>
+    
+    <p>To design a self-serve experience, I had to deeply understand the technical system. I authored the AppendValue system architecture reference document, tracing the complete data flow:</p>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/architecture.png" alt="AppendValue System Architecture">
+    <figcaption>The AppendValue architecture I documented &mdash; from user purchase through CAPI, acquisition event creation, pLTV calculation, the AppendValue fork, processing pipeline, A2A attribution, and distribution to ML training, ad optimization, and reporting.</figcaption>
+  </div>
+  
+  <div class="container">
+    <p>The system relies on a robust <strong>Signals Processing Pipeline</strong> that I mapped across 5 stages:</p>
+  </div>
+  
+  <div class="figure-wide fade-in">
+    <img loading="lazy" src="images/pipeline.png" alt="Signals Processing Pipeline - 5 stages">
+    <figcaption>The 5-stage pipeline: Ingestion, Validation, Enrichment, Matching, and Distribution. Understanding this pipeline was critical to my diagnostic design &mdash; each stage represents a potential failure point, and my diagnostic cards map directly to specific pipeline stages.</figcaption>
+  </div>
+</section>
+
+<!-- Impact -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Impact</div>
+    <h2>Faster Integrations, Better ROAS</h2>
+    
+    <p>The self-serve pLTV onboarding experience launched in Alpha on <strong>April 16, 2026</strong>, rolling out to 5 initial advertisers (Veeam Software, Churney, Voyantis, Welltech, and one additional). The results have been significant.</p>
+    
+    <h3>Alpha Test Performance</h3>
+    
+    <div class="metrics-grid fade-in">
+      <div class="metric-card">
+        <div class="number">84%</div>
+        <div class="label">Win Rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="number">69%</div>
+        <div class="label">Positive Rate</div>
+      </div>
+      <div class="metric-card">
+        <div class="number">99%</div>
+        <div class="label">Session ID Match</div>
+      </div>
+      <div class="metric-card">
+        <div class="number" style="font-size:1.4rem;">Significant</div>
+        <div class="label">Time Reduction</div>
+      </div>
+    </div>
+    
+    <div class="table-wrap fade-in">
+      <table>
+        <thead>
+          <tr><th>Metric</th><th>Result</th><th>Significance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Win Rate</strong></td><td><strong>84%</strong> (11 of 13 tests)</td><td>Proves the self-serve model works &mdash; advertisers can successfully integrate without manual BE support.</td></tr>
+          <tr><td><strong>Positive Rate</strong></td><td><strong>69%</strong> (9 of 13 tests)</td><td>More than two-thirds of tests showed measurable positive impact on ad performance.</td></tr>
+          <tr><td><strong>Session ID Match Rate</strong></td><td><strong>99%</strong> at launch</td><td>Validates the data quality framework &mdash; near-perfect linkage between AppendValue and acquisition events.</td></tr>
+          <tr><td><strong>Integration Time</strong></td><td><strong>Significant reduction</strong></td><td>The self-serve flow with real-time feedback eliminates the dead time that inflated the old timeline.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <h3>Advertiser Business Impact (ROAS Improvements)</h3>
+    
+    <p>The ultimate measure of pLTV integration success is ad performance. Advertisers who successfully onboarded saw transformative improvements in Return on Ad Spend:</p>
+    
+    <div class="table-wrap fade-in">
+      <table>
+        <thead>
+          <tr><th>Advertiser</th><th>ROAS Improvement</th><th>Context</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>LUISAVIAROMA</strong></td><td><strong>+267%</strong></td><td>Luxury fashion retailer &mdash; pLTV data enabled precise high-value customer targeting.</td></tr>
+          <tr><td><strong>Joycity Gaming</strong></td><td><strong>2.7x D14 ROAS, 67% lower CPI</strong></td><td>Mobile gaming &mdash; pLTV optimization dramatically reduced cost per install while improving day-14 return.</td></tr>
+          <tr><td><strong>Rivergame</strong></td><td><strong>+34% D30 ROAS</strong></td><td>Gaming &mdash; sustained improvement over 30-day attribution window.</td></tr>
+          <tr><td><strong>Brazilian Fintech</strong></td><td><strong>+23% incremental conversions</strong></td><td>Financial services &mdash; pLTV signals improved conversion optimization beyond baseline.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    
+    <h3>What These Numbers Mean</h3>
+    
+    <p>The <strong>84% win rate</strong> is particularly significant because it validates the core hypothesis of this project: that advertisers <em>can</em> successfully integrate pLTV data without manual BE support, if given the right tools. The previous process had no comparable self-serve success metric because self-serve didn't exist.</p>
+    
+    <p>The <strong>99% session ID match rate</strong> validates my diagnostic framework. Match rate was one of the most common failure points I identified in my research &mdash; advertisers would send data with mismatched or missing identifiers, and without visibility, the problem would persist for weeks. The lifecycle tracker and diagnostic cards surface these issues immediately, enabling rapid resolution.</p>
+    
+    <p>The <strong>ROAS improvements of +23% to +267%</strong> demonstrate the business value that was being left on the table by the broken onboarding process. Every day an advertiser spends stuck in the 80-day integration maze is a day they're running campaigns without pLTV optimization &mdash; and leaving significant ad performance on the table.</p>
+  </div>
+</section>
+
+<!-- Personal Impact -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Contributions</div>
+    <h2>Quantified Personal Impact</h2>
+    
+    <div class="table-wrap fade-in">
+      <table>
+        <thead>
+          <tr><th>Contribution</th><th>Scope</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Documents authored</strong></td><td>4 foundational project documents (onboarding journey, system architecture, challenges catalog, diagnostic mapping)</td></tr>
+          <tr><td><strong>Problems identified</strong></td><td>49 integration challenges, distilled into 8 core problem statements</td></tr>
+          <tr><td><strong>Screens designed</strong></td><td>40+ unique screens and states across Events Manager and Ads Manager</td></tr>
+          <tr><td><strong>Diagnostic types mapped</strong></td><td>12 specific diagnostics across 3 integration steps, each with a 4-step resolution framework</td></tr>
+          <tr><td><strong>Health checks automated</strong></td><td>7 eligibility and integration health checks (previously manual BE work)</td></tr>
+          <tr><td><strong>Lifecycle stages defined</strong></td><td>6 stages for delayed pLTV, 4 for real-time, each with explicit completion triggers</td></tr>
+          <tr><td><strong>Entry points created</strong></td><td>3 natural onboarding entry points (Dataset Overview, ROAS Tab, L2 Ad Creation)</td></tr>
+          <tr><td><strong>Design reviews led</strong></td><td>8+ design reviews from Dec 2025 through Apr 2026</td></tr>
+          <tr><td><strong>Content strings authored</strong></td><td>All onboarding copy, diagnostic card messaging, and integration guide content</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Lessons Learned -->
+<section class="section">
+  <div class="container">
+    <div class="section-label">Reflections</div>
+    <h2>Lessons Learned</h2>
+    
+    <div class="lesson fade-in">
+      <h3>1. Deep research makes the right solution obvious.</h3>
+      <p>Spending two months mapping the 80-day journey before designing anything felt slow at the time, but it was the most valuable investment I made. The 49 challenges I identified didn't just inform the solution &mdash; they <em>were</em> the solution. Every feature I designed maps directly to a specific, documented pain point. Without that research, I would have been guessing.</p>
+    </div>
+    
+    <div class="lesson fade-in">
+      <h3>2. Cross-functional alignment requires active design leadership.</h3>
+      <p>This wasn't a project where I could hand off specs and wait. I led 8+ design reviews, challenged a premature onboarding flow that UXR and I believed would waste engineering cycles, advocated for prioritizing mid-flight support over upsell, and worked directly with engineers on technical wording for diagnostic cards. The UI had to accurately reflect technical reality, and that required me to understand the system architecture deeply enough to have informed opinions in engineering discussions.</p>
+    </div>
+    
+    <div class="lesson fade-in">
+      <h3>3. Diagnostics are UX, not edge cases.</h3>
+      <p>This is the lesson I'm most proud of. Error states are often treated as afterthoughts &mdash; a generic message that gets written last. I treated diagnostics as a <strong>core design surface</strong> and invested weeks in mapping every technical failure to a specific, actionable UI experience. That investment is what makes the difference between "self-serve in theory" and "self-serve in practice." The 84% win rate validates this approach.</p>
+    </div>
+    
+    <div class="lesson fade-in">
+      <h3>4. Meet users where they are.</h3>
+      <p>The three entry points weren't just a nice-to-have &mdash; they were essential. Advertisers discover pLTV at different moments in their workflow. A single, buried entry point would have undermined the entire self-serve vision. By integrating onboarding into existing surfaces (Dataset Overview, ROAS Tab, Ad Creation), I reduced the friction of even beginning the journey.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="container">
+    <p>Thank you to the entire Signals Value CoE team &mdash; Ming Yang, Adam Tseng, Annie Lawrence, Fumiya Shinozuka, Nachiket Deshpande, and Chenhui Zhou &mdash; and the War Room crew who helped get this across the finish line.</p>
+  </div>
+</footer>
+
+<!-- Lazy load / fade-in observer -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.fade-in').forEach(function(el) {
+    observer.observe(el);
+  });
+});
+</script>
+
+</body>
+</html>
